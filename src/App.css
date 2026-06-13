@@ -1,0 +1,555 @@
+:root {
+  font-family:
+    Inter, ui-rounded, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #23304a;
+  background: #fbf7ef;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+}
+
+button,
+input[type='password'],
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 22px;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 211, 105, 0.7), transparent 26%),
+    radial-gradient(circle at 86% 12%, rgba(92, 214, 184, 0.46), transparent 24%),
+    linear-gradient(135deg, #fff8d7 0%, #ffe9ee 42%, #dff7ff 100%);
+}
+
+.hero-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: min(1080px, 100%);
+  margin: 0 auto 22px;
+  padding: 26px 0 10px;
+}
+
+.hero-copy {
+  animation: floatIn 520ms ease both;
+}
+
+.eyebrow,
+.panel-kicker {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 28px;
+  padding: 5px 10px;
+  border: 2px solid rgba(35, 48, 74, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #5a4e8f;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  max-width: 10ch;
+  margin-bottom: 10px;
+  color: #1c2d55;
+  font-size: clamp(3.1rem, 11vw, 6rem);
+  line-height: 0.9;
+  letter-spacing: 0;
+}
+
+.hero-copy p {
+  max-width: 520px;
+  margin-bottom: 0;
+  color: #40506f;
+  font-size: clamp(1.1rem, 3vw, 1.45rem);
+  font-weight: 700;
+}
+
+.hero-badge {
+  display: grid;
+  place-items: center;
+  flex: 0 0 116px;
+  aspect-ratio: 1;
+  border: 4px solid #23304a;
+  border-radius: 30px;
+  background: #ffffff;
+  box-shadow: 0 10px 0 #23304a;
+  transform: rotate(4deg);
+  animation: badgePop 800ms ease both;
+}
+
+.hero-badge span {
+  color: #ff7c4c;
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.hero-badge strong {
+  color: #40506f;
+  font-size: 0.92rem;
+}
+
+.quest-setup,
+.quest-board,
+.loading-card,
+.error-banner {
+  width: min(1080px, 100%);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.quest-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.panel,
+.quest-card,
+.loading-card {
+  border: 3px solid rgba(35, 48, 74, 0.16);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 18px 45px rgba(70, 64, 118, 0.13);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.panel h2,
+.board-heading h2 {
+  margin: 7px 0 0;
+  color: #223256;
+  font-size: 1.35rem;
+}
+
+label {
+  color: #40506f;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.provider-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.provider-fieldset legend {
+  margin-bottom: 9px;
+  color: #40506f;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.provider-grid {
+  display: grid;
+  gap: 9px;
+}
+
+.provider-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 10px 12px;
+  border: 2px solid rgba(35, 48, 74, 0.12);
+  border-radius: 16px;
+  background: #fffdf8;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.provider-option:has(input:checked) {
+  border-color: #69cfa5;
+  box-shadow: 0 6px 0 rgba(28, 142, 97, 0.2);
+  transform: translateY(-1px);
+}
+
+.provider-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: #34c88a;
+}
+
+.provider-option span {
+  display: grid;
+  gap: 3px;
+}
+
+.provider-option strong {
+  color: #223256;
+}
+
+.provider-option small {
+  color: #65718c;
+  font-weight: 700;
+}
+
+input[type='password'],
+textarea {
+  width: 100%;
+  border: 2px solid rgba(35, 48, 74, 0.14);
+  border-radius: 16px;
+  outline: none;
+  background: #fffdf8;
+  color: #223256;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+input[type='password'] {
+  min-height: 50px;
+  padding: 0 14px;
+}
+
+textarea {
+  min-height: 168px;
+  resize: vertical;
+  padding: 14px;
+  line-height: 1.5;
+}
+
+input[type='password']:focus,
+textarea:focus {
+  border-color: #69cfa5;
+  box-shadow: 0 0 0 4px rgba(105, 207, 165, 0.18);
+}
+
+.input-row button,
+.start-button,
+.check-button {
+  min-height: 50px;
+  border-radius: 16px;
+  background: #34c88a;
+  color: #ffffff;
+  font-weight: 900;
+  box-shadow: 0 6px 0 #1c8e61;
+  transition:
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    filter 160ms ease;
+}
+
+.input-row button {
+  padding: 0 18px;
+}
+
+.start-button,
+.check-button {
+  width: 100%;
+  padding: 0 18px;
+}
+
+.input-row button:hover,
+.start-button:hover,
+.check-button:hover {
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+}
+
+.input-row button:active,
+.start-button:active,
+.check-button:active {
+  box-shadow: 0 2px 0 #1c8e61;
+  transform: translateY(4px);
+}
+
+.note,
+.success-message {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.note {
+  color: #65718c;
+}
+
+.success-message {
+  color: #16825b;
+  font-weight: 800;
+}
+
+.error-banner,
+.card-error {
+  border: 2px solid rgba(255, 94, 94, 0.34);
+  background: #fff0ef;
+  color: #a62c3a;
+  font-weight: 800;
+}
+
+.error-banner {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 18px;
+}
+
+.loading-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 18px;
+}
+
+.loading-card p {
+  margin: 0;
+  color: #40506f;
+  font-weight: 900;
+}
+
+.spinner {
+  width: 34px;
+  aspect-ratio: 1;
+  border: 5px solid #ffd666;
+  border-top-color: #ff7c4c;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+.quest-board {
+  margin-top: 28px;
+  padding-bottom: 34px;
+}
+
+.board-heading {
+  margin-bottom: 14px;
+}
+
+.quest-list {
+  display: grid;
+  gap: 18px;
+}
+
+.quest-card {
+  padding: 18px;
+  animation: cardRise 420ms ease both;
+}
+
+.quest-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.quest-number,
+.xp-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 900;
+}
+
+.quest-number {
+  background: #efe8ff;
+  color: #5a4e8f;
+}
+
+.xp-pill {
+  background: #ffedb1;
+  color: #9b5c00;
+}
+
+.quest-card h3 {
+  margin-bottom: 7px;
+  color: #1c2d55;
+  font-size: 1.42rem;
+}
+
+.meaning {
+  margin-bottom: 14px;
+  color: #5a637a;
+  font-weight: 700;
+}
+
+.source-box,
+.prompt-box,
+.feedback-panel {
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.source-box {
+  margin-bottom: 12px;
+  background: #eef8ff;
+}
+
+.prompt-box {
+  margin-bottom: 14px;
+  background: #fff5ce;
+}
+
+.source-box span,
+.prompt-box span,
+.feedback-panel span {
+  display: block;
+  margin-bottom: 5px;
+  color: #65718c;
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.source-box p,
+.prompt-box p,
+.feedback-panel p {
+  margin: 0;
+  color: #223256;
+  font-weight: 750;
+  line-height: 1.5;
+}
+
+.answer-box {
+  min-height: 104px;
+  margin: 8px 0 12px;
+}
+
+.card-error {
+  margin: 14px 0 0;
+  padding: 12px;
+  border-radius: 14px;
+}
+
+.feedback-panel {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  background: #effcf4;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes badgePop {
+  0% {
+    opacity: 0;
+    transform: rotate(4deg) scale(0.86);
+  }
+  70% {
+    transform: rotate(4deg) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(4deg) scale(1);
+  }
+}
+
+@keyframes cardRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 780px) {
+  .app-shell {
+    padding: 16px;
+  }
+
+  .hero-section {
+    align-items: flex-start;
+    padding-top: 16px;
+  }
+
+  .hero-badge {
+    flex-basis: 88px;
+    border-radius: 22px;
+    box-shadow: 0 7px 0 #23304a;
+  }
+
+  .hero-badge span {
+    font-size: 1.55rem;
+  }
+
+  .quest-setup {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero-section {
+    flex-direction: column;
+  }
+
+  .hero-badge {
+    align-self: flex-end;
+    margin-top: -14px;
+  }
+
+  .input-row {
+    grid-template-columns: 1fr;
+  }
+}
