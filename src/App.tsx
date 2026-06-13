@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AiProvider, Exercise, GradeResult } from './types';
-import { generateExercises, gradeAnswer } from './lib/ai';
+import { generateExercises, generateReplacementExercise, gradeAnswer } from './lib/ai';
 import { defaultApiSettings, loadApiSettings, saveApiSettings } from './lib/storage';
 
 type GradeState = {
   loading: boolean;
   result?: GradeResult;
+  error?: string;
+};
+
+type ReplacementState = {
+  loading: boolean;
   error?: string;
 };
 
@@ -52,6 +57,7 @@ function App() {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [grades, setGrades] = useState<Record<string, GradeState>>({});
+  const [replacements, setReplacements] = useState<Record<string, ReplacementState>>({});
   const [isGenerating, setIsGenerating] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
   const [error, setError] = useState('');
@@ -89,23 +95,37 @@ function App() {
   const activeProvider = providerOptions.find((option) => option.value === provider) ?? providerOptions[0];
 
   function handleSaveKey() {
-    const trimmedKey = apiKey.trim();
-    saveApiSettings({ provider, apiKey: trimmedKey });
-    setApiKey(trimmedKey);
+    const normalizedKey = normalizeApiKey(apiKey);
+
+    setError('');
+    if (!isHeaderSafeApiKey(normalizedKey)) {
+      setError('Your API key contains spaces, Chinese punctuation, or hidden characters. Paste the plain key text and save again.');
+      return;
+    }
+
+    saveApiSettings({ provider, apiKey: normalizedKey });
+    setApiKey(normalizedKey);
     setSavedProvider(provider);
-    setSavedKey(trimmedKey);
+    setSavedKey(normalizedKey);
     setSaveMessage(activeProvider.label + ' key saved. Ready for quests.');
     window.setTimeout(() => setSaveMessage(''), 2200);
   }
 
   async function handleStartQuest() {
-    const trimmedKey = apiKey.trim() || savedKey;
-    const selectedProvider = apiKey.trim() ? provider : savedProvider;
+    const typedKey = normalizeApiKey(apiKey);
+    const storedKey = normalizeApiKey(savedKey);
+    const selectedKey = typedKey || storedKey;
+    const selectedProvider = typedKey ? provider : savedProvider;
     const trimmedArticle = article.trim();
 
     setError('');
-    if (!trimmedKey) {
+    if (!selectedKey) {
       setError('Add and save an AI API key before starting a quest.');
+      return;
+    }
+
+    if (!isHeaderSafeApiKey(selectedKey)) {
+      setError('Your API key contains spaces, Chinese punctuation, or hidden characters. Paste the plain key text and save again.');
       return;
     }
 
@@ -118,9 +138,10 @@ function App() {
     setExercises([]);
     setAnswers({});
     setGrades({});
+    setReplacements({});
 
     try {
-      const nextExercises = await generateExercises(trimmedArticle, trimmedKey, selectedProvider);
+      const nextExercises = await generateExercises(trimmedArticle, selectedKey, selectedProvider);
       setExercises(nextExercises);
     } catch (err) {
       setError(getErrorMessage(err, 'Quest forging failed. Please retry in a moment.'));
@@ -129,14 +150,104 @@ function App() {
     }
   }
 
+  async function handleGenerateNewQuest(exercise: Exercise) {
+    const typedKey = normalizeApiKey(apiKey);
+    const storedKey = normalizeApiKey(savedKey);
+    const selectedKey = typedKey || storedKey;
+    const selectedProvider = typedKey ? provider : savedProvider;
+    const trimmedArticle = article.trim();
+
+    if (!selectedKey) {
+      setReplacements((current) => ({
+        ...current,
+        [exercise.id]: { loading: false, error: 'Add and save an AI API key first.' },
+      }));
+      return;
+    }
+
+    if (!isHeaderSafeApiKey(selectedKey)) {
+      setReplacements((current) => ({
+        ...current,
+        [exercise.id]: {
+          loading: false,
+          error: 'API key contains spaces, punctuation, or hidden characters. Save a clean key first.',
+        },
+      }));
+      return;
+    }
+
+    if (trimmedArticle.length < 80) {
+      setReplacements((current) => ({
+        ...current,
+        [exercise.id]: { loading: false, error: 'Paste a longer article before generating more quests.' },
+      }));
+      return;
+    }
+
+    setReplacements((current) => ({
+      ...current,
+      [exercise.id]: { loading: true },
+    }));
+
+    try {
+      const usedExpressions = exercises.map((item) => item.expression);
+      const nextExercise = await generateReplacementExercise(
+        trimmedArticle,
+        exercise,
+        usedExpressions,
+        selectedKey,
+        selectedProvider,
+      );
+
+      setExercises((current) => current.map((item) => (item.id === exercise.id ? nextExercise : item)));
+      setAnswers((current) => {
+        const next = { ...current };
+        delete next[exercise.id];
+        return next;
+      });
+      setGrades((current) => {
+        const next = { ...current };
+        delete next[exercise.id];
+        return next;
+      });
+      setReplacements((current) => {
+        const next = { ...current };
+        delete next[exercise.id];
+        return next;
+      });
+    } catch (err) {
+      setReplacements((current) => ({
+        ...current,
+        [exercise.id]: {
+          loading: false,
+          error: getErrorMessage(err, 'Could not generate a new quest. Please retry.'),
+        },
+      }));
+    }
+  }
+
   async function handleCheckAnswer(exercise: Exercise) {
     const answer = answers[exercise.id]?.trim() ?? '';
-    const selectedProvider = apiKey.trim() ? provider : savedProvider;
+    const typedKey = normalizeApiKey(apiKey);
+    const storedKey = normalizeApiKey(savedKey);
+    const selectedKey = typedKey || storedKey;
+    const selectedProvider = typedKey ? provider : savedProvider;
 
     if (!answer) {
       setGrades((current) => ({
         ...current,
         [exercise.id]: { loading: false, error: '请先写下你的英文答案。' },
+      }));
+      return;
+    }
+
+    if (!isHeaderSafeApiKey(selectedKey)) {
+      setGrades((current) => ({
+        ...current,
+        [exercise.id]: {
+          loading: false,
+          error: 'API key 含有空格、中文标点或隐藏字符，请重新粘贴纯文本 key。',
+        },
       }));
       return;
     }
@@ -147,7 +258,7 @@ function App() {
     }));
 
     try {
-      const result = await gradeAnswer(exercise, answer, apiKey.trim() || savedKey, selectedProvider);
+      const result = await gradeAnswer(exercise, answer, selectedKey, selectedProvider);
       setGrades((current) => ({
         ...current,
         [exercise.id]: { loading: false, result },
@@ -266,6 +377,7 @@ function App() {
           <div className="quest-list">
             {exercises.map((exercise, index) => {
               const grade = grades[exercise.id];
+              const replacement = replacements[exercise.id];
               const answerId = 'answer-' + exercise.id;
 
               return (
@@ -302,14 +414,26 @@ function App() {
                     placeholder="Type your best translation..."
                   />
 
-                  <button
-                    type="button"
-                    className="check-button"
-                    onClick={() => handleCheckAnswer(exercise)}
-                    disabled={grade?.loading}
-                  >
-                    {grade?.loading ? 'Checking...' : 'Check Answer'}
-                  </button>
+                  <div className="quest-actions">
+                    <button
+                      type="button"
+                      className="check-button"
+                      onClick={() => handleCheckAnswer(exercise)}
+                      disabled={grade?.loading || replacement?.loading}
+                    >
+                      {grade?.loading ? 'Checking...' : 'Check Answer'}
+                    </button>
+                    <button
+                      type="button"
+                      className="new-quest-button"
+                      onClick={() => handleGenerateNewQuest(exercise)}
+                      disabled={replacement?.loading || grade?.loading}
+                    >
+                      {replacement?.loading ? 'Forging...' : 'Generate New Quest'}
+                    </button>
+                  </div>
+
+                  {replacement?.error && <p className="card-error">{replacement.error} This is safe to retry.</p>}
 
                   {grade?.error && <p className="card-error">{grade.error} 可以重试。</p>}
 
@@ -333,6 +457,14 @@ function App() {
       )}
     </main>
   );
+}
+
+function normalizeApiKey(value: string): string {
+  return value.normalize('NFKC').replace(/[​-‍﻿]/g, '').trim();
+}
+
+function isHeaderSafeApiKey(value: string): boolean {
+  return /^[!-~]+$/.test(value);
 }
 
 function getErrorMessage(error: unknown, fallback: string): string {

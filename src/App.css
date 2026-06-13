@@ -50,7 +50,7 @@ button:disabled {
   gap: 18px;
   width: min(1080px, 100%);
   margin: 0 auto 22px;
-  padding: 26px 0 10px;
+  padding: 18px 0 10px;
 }
 
 .hero-copy {
@@ -84,7 +84,7 @@ h1 {
   max-width: 10ch;
   margin-bottom: 10px;
   color: #1c2d55;
-  font-size: clamp(3.1rem, 11vw, 6rem);
+  font-size: clamp(2.8rem, 8vw, 5rem);
   line-height: 0.9;
   letter-spacing: 0;
 }
@@ -269,7 +269,8 @@ textarea:focus {
 
 .input-row button,
 .start-button,
-.check-button {
+.check-button,
+.new-quest-button {
   min-height: 50px;
   border-radius: 16px;
   background: #34c88a;
@@ -287,14 +288,27 @@ textarea:focus {
 }
 
 .start-button,
-.check-button {
+.check-button,
+.new-quest-button {
   width: 100%;
   padding: 0 18px;
 }
 
+.quest-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.new-quest-button {
+  background: #ffb347;
+  box-shadow: 0 6px 0 #c97818;
+}
+
 .input-row button:hover,
 .start-button:hover,
-.check-button:hover {
+.check-button:hover,
+.new-quest-button:hover {
   filter: brightness(1.03);
   transform: translateY(-1px);
 }
@@ -303,6 +317,11 @@ textarea:focus {
 .start-button:active,
 .check-button:active {
   box-shadow: 0 2px 0 #1c8e61;
+  transform: translateY(4px);
+}
+
+.new-quest-button:active {
+  box-shadow: 0 2px 0 #c97818;
   transform: translateY(4px);
 }
 
@@ -549,7 +568,8 @@ textarea:focus {
     margin-top: -14px;
   }
 
-  .input-row {
+  .input-row,
+  .quest-actions {
     grid-template-columns: 1fr;
   }
 }

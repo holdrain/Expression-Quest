@@ -1,5 +1,5 @@
 import type { AiProvider, Exercise, GradeResult } from '../types';
-import { buildGenerateExercisesPrompt, buildGradeAnswerPrompt } from './prompts';
+import { buildGenerateExercisesPrompt, buildGenerateReplacementExercisePrompt, buildGradeAnswerPrompt } from './prompts';
 
 const systemPrompt =
   'You are a careful English tutor for Chinese learners. Return only valid JSON and no Markdown.';
@@ -42,11 +42,23 @@ const openAiCompatibleConfigs: Record<Exclude<AiProvider, 'anthropic'>, OpenAiCo
 };
 
 async function requestJson(prompt: string, apiKey: string, provider: AiProvider): Promise<unknown> {
+  const safeApiKey = getHeaderSafeApiKey(apiKey);
+
   if (provider === 'anthropic') {
-    return requestJsonFromAnthropic(prompt, apiKey);
+    return requestJsonFromAnthropic(prompt, safeApiKey);
   }
 
-  return requestJsonFromOpenAiCompatible(prompt, apiKey, openAiCompatibleConfigs[provider]);
+  return requestJsonFromOpenAiCompatible(prompt, safeApiKey, openAiCompatibleConfigs[provider]);
+}
+
+function getHeaderSafeApiKey(apiKey: string): string {
+  const normalizedKey = apiKey.normalize('NFKC').replace(/[​-‍﻿]/g, '').trim();
+
+  if (!/^[!-~]+$/.test(normalizedKey)) {
+    throw new Error('API key contains spaces, Chinese punctuation, or hidden characters. Paste the plain key text and try again.');
+  }
+
+  return normalizedKey;
 }
 
 async function requestJsonFromOpenAiCompatible(
@@ -194,6 +206,30 @@ export async function generateExercises(
   }
 
   return validExercises;
+}
+
+export async function generateReplacementExercise(
+  article: string,
+  currentExercise: Exercise,
+  usedExpressions: string[],
+  apiKey: string,
+  provider: AiProvider = 'openai',
+): Promise<Exercise> {
+  const result = await requestJson(
+    buildGenerateReplacementExercisePrompt(article, currentExercise, usedExpressions),
+    apiKey,
+    provider,
+  );
+  const exercise = Array.isArray(result) ? result[0] : result;
+
+  if (!isExercise(exercise)) {
+    throw new Error('AI did not return a usable replacement quest. Please try again.');
+  }
+
+  return {
+    ...normalizeExercise(exercise, Date.now()),
+    id: 'quest-' + Date.now(),
+  };
 }
 
 export async function gradeAnswer(
